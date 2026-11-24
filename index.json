@@ -1,0 +1,16 @@
+{
+  "name": "绅士会所源",
+  "apiVersion": 2,
+  "sources": [
+    {
+      "key": "hentaiclub",
+      "name": "绅士会所",
+      "version": "0.0.1",
+      "minAppVersion": "0.9.2",
+      "type": "comic",
+      "category": "gallery",
+      "file": "hentaiclub.js",
+      "description": "绅士会所写真套图，支持最新、R-15/R-18 分类与搜索"
+    }
+  ]
+}
