@@ -23,6 +23,17 @@
       "file": "erisscans.js",
       "sha256": "1b71519b1addae2954ada183236cf41917d07eba1d74f4b29c613def86c26d7f",
       "description": "Eris Scans 英文韩漫与漫画，支持最近更新、全部作品与搜索"
+    },
+{
+      "category": "doujin",
+      "description": "ACFAN 禁漫漫画，支持最新、连载/完结分类与搜索",
+      "file": "acfan.js",
+      "key": "acfan",
+      "minAppVersion": "0.9.2",
+      "name": "ACFAN",
+      "sha256": "d12888ae6fad8a49d8cc8fe7ab580c1929cecc06137f22b484cf5b76d6adb120",
+      "type": "comic",
+      "version": "0.0.1"
     }
   ]
 }
