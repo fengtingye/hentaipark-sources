@@ -1,0 +1,72 @@
+{
+  "apiVersion": 2,
+  "name": "自用站点源",
+  "sources": [
+    {
+      "category": "gallery",
+      "description": "绅士会所写真套图，支持最新、R-15/R-18 分类与搜索",
+      "file": "hentaiclub.js",
+      "key": "hentaiclub",
+      "minAppVersion": "0.9.2",
+      "name": "绅士会所",
+      "sha256": "407b6bb914628da2d95e2576eeb579f77784eecd122326fc1036ee1aea115c6d",
+      "type": "comic",
+      "version": "0.0.1"
+    },
+    {
+      "category": "doujin",
+      "description": "Eris Scans 英文韩漫与漫画，支持最近更新、全部作品与搜索",
+      "file": "erisscans.js",
+      "key": "erisscans",
+      "minAppVersion": "0.9.2",
+      "name": "Eris Scans",
+      "sha256": "1b71519b1addae2954ada183236cf41917d07eba1d74f4b29c613def86c26d7f",
+      "type": "comic",
+      "version": "0.0.1"
+    },
+    {
+      "category": "doujin",
+      "description": "ACFAN 禁漫漫画，支持最新、连载/完结分类与搜索",
+      "file": "acfan.js",
+      "key": "acfan",
+      "minAppVersion": "0.9.2",
+      "name": "ACFAN",
+      "sha256": "1b8d938eaf6a9946a25e94b838ccc514b4b1f443441835e7f4069da3fa54d5e8",
+      "type": "comic",
+      "version": "0.0.2"
+    },
+    {
+      "category": "anime",
+      "description": "ACFAN 动漫视频，支持最新、最多播放、最多点赞与搜索",
+      "file": "acfan_anime.js",
+      "key": "acfan-anime",
+      "minAppVersion": "0.9.2",
+      "name": "ACFAN动漫",
+      "sha256": "f7311d8a7e81401f5a95b8189d725f86dacf1e6a2f3863054e57da3912e4fdf0",
+      "type": "video",
+      "version": "0.0.1"
+    },
+    {
+      "category": "anime",
+      "description": "ACFAN 视频，支持最新、最多播放、最多点赞、推荐与搜索",
+      "file": "acfan_video.js",
+      "key": "acfan-video",
+      "minAppVersion": "0.9.2",
+      "name": "ACFAN视频",
+      "sha256": "c0bccc7d1dd3277682c512f223bf82c4298d866488c9a24fca0e8403a355cbac",
+      "type": "video",
+      "version": "0.0.1"
+    },
+    {
+      "category": "feed",
+      "description": "ACFAN 社区帖子，支持最新列表、帖子搜索、详情与评论",
+      "file": "acfan_community.js",
+      "key": "acfan-community",
+      "minAppVersion": "0.9.2",
+      "name": "ACFAN社区",
+      "sha256": "105732480db51a9335cba09eacd4b7df16aec14470f754e00d9adb7bf04cbd8b",
+      "type": "article",
+      "version": "0.0.1"
+    }
+  ]
+}
