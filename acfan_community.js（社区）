@@ -1,0 +1,276 @@
+/* ACFAN社区（rtt5.l24occ7t.work）站点插件 —— HentaiPark source */
+/* 类型按官方插件协议 SOURCE_API.md“吃瓜图文与域名解析”：type: 'article', category: 'feed'， */
+/* 列表作品填 mediaKind: 'article'，详情用 blocks（text / image / video）。 */
+/* 接口全部实测于 2026-12-09：列表 GET /api/community/dynamic/public/list?page=&pageSize=， */
+/* 详情 GET /api/community/dynamic/public/dynamicInfo?dynamicId=， */
+/* 评论 GET /api/community/dynamic/public/commentList?dynamicId=&page=&pageSize=， */
+/* 搜索 GET /api/search/public/keyWord?searchType=3。图片地址 = 同次响应里的 domain + 相对路径。 */
+/* 未实现 videos()：视频 m3u8 的 CDN 要求会话绑定的 auth_key，匿名请求拿到的 key 也返回 */
+/* 403 invalid uid，播放地址无法验证；视频帖只给 video block + 已验证的封面 preview。 */
+/* 注意：rtt5.l24occ7t.work 是轮换镜像，失效时把 BASE 改成 acfan.pro 公布的最新大陆地址。 */
+/* 图片：图片 CDN 对无 UA 请求返回 403，App 原生图片请求拿不到图；imageNetwork 声明后原生失败走浏览器重试。 */
+/* 图片 CDN 域名（kgjci.com / dfgwsx.com / kufogu.com）会新增，出现新域名时补进 imageNetwork.domains。 */
+
+(function () {
+  'use strict';
+
+  const BASE = 'https://rtt5.l24occ7t.work';
+  const PAGE_SIZE = 20;
+
+  const wait = Park.utils.rateLimiter(300);
+
+  function joinUrl(domain, path) {
+    const raw = String(path || '').trim();
+    if (!raw) return '';
+    if (/^https?:\/\//i.test(raw)) return raw;
+    const base = String(domain || '').trim().replace(/\/+$/, '');
+    if (!base) return raw;
+    return base + '/' + raw.replace(/^\/+/, '');
+  }
+
+  function parseData(response) {
+    let payload;
+    try {
+      payload = JSON.parse(response.body || '');
+    } catch (_) {
+      throw Park.error('PARSE', '站点返回数据无法解析');
+    }
+    if (!payload || payload.code !== 200 || !payload.data) {
+      if (payload && payload.code === 404) throw Park.error('NOT_FOUND', '帖子不存在');
+      throw Park.error('PARSE', '站点返回数据异常');
+    }
+    return payload.data;
+  }
+
+  async function getJson(source, url, params) {
+    await wait();
+    const response = await source.http.get(url, params ? { params: params } : {});
+    if (!response || !response.ok) {
+      const status = response ? response.status : 0;
+      throw Park.error(status === 404 ? 'NOT_FOUND' : 'HTTP', '站点返回 HTTP {status}',
+        { params: { status: status }, status: status });
+    }
+    return parseData(response);
+  }
+
+  function excerpt(content, length) {
+    const text = String(content || '').replace(/\s+/g, ' ').trim();
+    if (!text) return '';
+    return text.length > length ? text.slice(0, length) + '…' : text;
+  }
+
+  function textBlocks(content) {
+    const blocks = [];
+    for (const part of String(content || '').split('\n')) {
+      const text = part.trim();
+      if (text) blocks.push({ type: 'text', text: text });
+    }
+    return blocks;
+  }
+
+  function imageUrls(raw, domain) {
+    const urls = [];
+    for (const path of (raw.dynamicImg || [])) {
+      const url = joinUrl(domain, path);
+      if (url) urls.push(url);
+    }
+    return urls;
+  }
+
+  function videoOf(raw, domain) {
+    if (raw.dynamicType !== 2 || !raw.video) return null;
+    const video = raw.video;
+    const id = String(video.id || '');
+    if (!id) return null;
+    const cover = video.coverImg && video.coverImg[0] ? joinUrl(domain, video.coverImg[0]) : '';
+    return { id: id, preview: cover, playTime: Number(video.playTime || 0) };
+  }
+
+  function mediaOf(raw, domain) {
+    const media = [];
+    for (const url of imageUrls(raw, domain)) {
+      media.push({ type: 'image', url: url });
+    }
+    const video = videoOf(raw, domain);
+    if (video) media.push({ type: 'video', id: video.id, preview: video.preview });
+    return media;
+  }
+
+  function toItem(raw, domain) {
+    const id = String(raw.dynamicId || '');
+    if (!id) return null;
+    const content = String(raw.content || '').trim();
+    if (!content) return null;
+    const images = imageUrls(raw, domain);
+    const video = videoOf(raw, domain);
+    const author = String(raw.nickName || '').trim();
+    const item = {
+      id: id,
+      title: excerpt(content, 40),
+      text: content,
+      presentation: 'post',
+      date: String(raw.createdAt || ''),
+      url: BASE + '/mobile/community/' + id,
+      cover: images[0] || (video ? video.preview : ''),
+      coverImages: images,
+      mediaKind: 'article',
+      authors: author ? [author] : [],
+      uploader: author,
+      likes: Number(raw.fakeLikes || 0),
+      views: Number(raw.lookedNum || 0),
+      commentsAvailable: true,
+    };
+    const media = mediaOf(raw, domain);
+    if (media.length) item.media = media;
+    if (video) item.badge = '视频';
+    return item;
+  }
+
+  function pageOf(items, total, page) {
+    const n = Number(total || 0);
+    return {
+      items: items,
+      page: page,
+      hasNext: n > 0 ? page * PAGE_SIZE < n : items.length >= PAGE_SIZE,
+    };
+  }
+
+  Park.register({
+    key: 'acfan-community',
+    name: 'ACFAN社区',
+    version: '0.0.1',
+    minAppVersion: '0.9.2',
+    type: 'article',
+    category: 'feed',
+    color: '#F5114C',
+    description: 'ACFAN 社区帖子，支持最新列表、帖子搜索、详情与评论',
+    homepage: BASE + '/mobile/community/list/1',
+    domains: ['rtt5.l24occ7t.work', 'acfan.pro'],
+    linkPatterns: [
+      'rtt5\\.l24occ7t\\.work/mobile/community/(\\d+)',
+      'acfan\\.pro/(?:mobile/)?community/(\\d+)',
+    ],
+    idPattern: '^(\\d+)$',
+    imageHeaders: { Referer: 'https://rtt5.l24occ7t.work/' },
+    imageNetwork: { mode: 'browser', origin: 'https://rtt5.l24occ7t.work', domains: ['kgjci.com', 'dfgwsx.com', 'kufogu.com'] },
+    network: { mode: 'auto', vpnHint: true },
+    browseLayout: 'list',
+    defaultFeed: 'latest',
+    feeds: [
+      { key: 'latest', label: '最新' },
+    ],
+
+    async feed(key, { page }) {
+      const n = Math.max(1, Math.floor(Number(page) || 1));
+      const data = await getJson(this, BASE + '/api/community/dynamic/public/list', {
+        page: n, pageSize: PAGE_SIZE,
+      });
+      const items = [];
+      const seen = new Set();
+      for (const raw of (data.data || [])) {
+        const item = toItem(raw, data.domain);
+        if (!item || seen.has(item.id)) continue;
+        seen.add(item.id);
+        items.push(item);
+      }
+      return pageOf(items, data.total, n);
+    },
+
+    async search({ keyword, page }) {
+      const term = String(keyword || '').trim();
+      if (!term) return { items: [], page: 1, hasNext: false };
+      const n = Math.max(1, Math.floor(Number(page) || 1));
+      const data = await getJson(this, BASE + '/api/search/public/keyWord', {
+        searchWord: term, page: n, pageSize: PAGE_SIZE, searchType: 3,
+      });
+      const items = [];
+      const seen = new Set();
+      for (const raw of (data.dynamicList || [])) {
+        const item = toItem(raw, data.domain);
+        if (!item || seen.has(item.id)) continue;
+        seen.add(item.id);
+        items.push(item);
+      }
+      return pageOf(items, data.count, n);
+    },
+
+    async detail(id) {
+      const key = String(id || '').trim();
+      if (!/^\d+$/.test(key)) throw Park.error('NOT_FOUND', '帖子不存在');
+      const envelope = await getJson(this, BASE + '/api/community/dynamic/public/dynamicInfo', {
+        dynamicId: key,
+      });
+      const raw = envelope.data || {};
+      const content = String(raw.content || '').trim();
+      if (!content || String(raw.dynamicId || '') !== key) {
+        throw Park.error('NOT_FOUND', '帖子不存在');
+      }
+      const domain = envelope.domain || '';
+      const author = String(raw.nickName || '').trim();
+      const images = imageUrls(raw, domain);
+      const video = videoOf(raw, domain);
+      const blocks = textBlocks(content);
+      for (const url of images) blocks.push({ type: 'image', url: url });
+      if (video) blocks.push({ type: 'video', id: video.id, preview: video.preview });
+      return {
+        id: key,
+        title: excerpt(content, 40),
+        text: content,
+        presentation: 'post',
+        date: String(raw.createdAt || ''),
+        url: BASE + '/mobile/community/' + key,
+        cover: images[0] || (video ? video.preview : ''),
+        coverImages: images,
+        mediaKind: 'article',
+        description: content,
+        authors: author ? [author] : [],
+        uploader: author,
+        likes: Number(raw.fakeLikes || 0),
+        views: Number(raw.lookedNum || 0),
+        commentsAvailable: true,
+        tags: [],
+        chapters: null,
+        blocks: blocks,
+      };
+    },
+
+    async comments(workId, { page }) {
+      const key = String(workId || '').trim();
+      if (!/^\d+$/.test(key)) throw Park.error('NOT_FOUND', '帖子不存在');
+      const n = Math.max(1, Math.floor(Number(page) || 1));
+      // 实测：接口 page=1 与 page=2 返回同一批，page=3 起才是下一批；
+      // 两帖（2380228、2173510）均如此。请求页按 page=1→1、page>=2→page+1 换算。
+      const apiPage = n === 1 ? 1 : n + 1;
+      const data = await getJson(this, BASE + '/api/community/dynamic/public/commentList', {
+        dynamicId: key, page: apiPage, pageSize: PAGE_SIZE,
+      });
+      const items = [];
+      for (const raw of (data.data || [])) {
+        const cid = String(raw.commentId || '');
+        const text = String(raw.content || '').trim();
+        if (!cid || !text) continue;
+        const author = String(raw.nickName || '').trim();
+        items.push({
+          id: cid,
+          author: {
+            name: author,
+            avatar: joinUrl(data.domain, raw.logo || ''),
+          },
+          body: [{ type: 'text', text: text }],
+          date: String(raw.createdAt || ''),
+          likes: Number(raw.fakeLikes || 0),
+          replyCount: Number(raw.replyNum || 0),
+          parentId: Number(raw.parentId || 0),
+        });
+      }
+      const total = Number(data.total || 0);
+      return {
+        items: items,
+        page: n,
+        total: total,
+        hasNext: total > 0 ? n * PAGE_SIZE < total : items.length >= PAGE_SIZE,
+      };
+    },
+
+  });
+})();
