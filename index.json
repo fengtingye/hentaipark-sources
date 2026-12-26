@@ -177,6 +177,160 @@
       "file": "thebjav.js",
       "sha256": "69abad34cc6d02dfa5d39db8370821a8d925165dcd24d3ada4035ef8f9f80ab5",
       "description": "TheBJAV 韩国 BJ 录像，支持最新、分类、搜索与应用内网页播放"
+    },
+    {
+      "key": "asmrone",
+      "name": "ASMR.ONE",
+      "version": "0.0.1",
+      "minAppVersion": "0.13.6",
+      "type": "voice",
+      "category": "asmr",
+      "file": "asmrone.js",
+      "sha256": "bd687c7e6d995389172ed2033e5a0df65379d84015ae8de7f5ac3da185adca51",
+      "description": "ASMR.ONE 日本同人音声资料库，支持 RJ 号检索、字幕筛选、完整目录树与多音轨播放"
+    },
+    {
+      "key": "wallhaven",
+      "name": "Wallhaven",
+      "version": "0.0.1",
+      "minAppVersion": "0.9.2",
+      "type": "comic",
+      "category": "illustration",
+      "file": "wallhaven.js",
+      "sha256": "d4eceeabbf5a84c9eab9ab350961ce065dfd7c75cf9886d48bada4a6625953b3",
+      "description": "Wallhaven 高清壁纸与插画图库，支持官方 API 检索、分区与分级筛选（填 API Key 可解锁 NSFW）"
+    },
+    {
+      "key": "konachan",
+      "name": "Konachan",
+      "version": "0.0.1",
+      "minAppVersion": "0.10.5",
+      "type": "comic",
+      "category": "illustration",
+      "file": "konachan.js",
+      "sha256": "89195f88a813d453a2ceb4c674e3bbf9921ee9f27fb0d00ea9ef1002daa6d3e0",
+      "description": "Konachan 高分辨率二次元壁纸与插画图库，支持官方 JSON API、标签联想与原图下载"
+    },
+    {
+      "key": "sakugal",
+      "name": "樱之歌 SakuGAL",
+      "version": "0.0.1",
+      "minAppVersion": "0.13.6",
+      "type": "game",
+      "category": "game",
+      "file": "sakugal.js",
+      "sha256": "39bb6cac9a3f78fb49774f8a9a51d8f7c7151b6df62f58b2005c67266c94755f",
+      "description": "樱之歌 SakuGAL 中文 Galgame 资源站，大陆直连，支持分类、搜索、截图预览与原站下载入口"
+    },
+    {
+      "key": "shinnku",
+      "name": "真红小站",
+      "version": "0.0.1",
+      "minAppVersion": "0.13.6",
+      "type": "game",
+      "category": "game",
+      "file": "shinnku.js",
+      "sha256": "e428254585f97666e02a10ebfd3782679f216f5f75098db2b741fc02cf3d4836",
+      "description": "真红小站（失落小站）Galgame 汉化与移植直链资源库，支持 Win/APK/ONS/KRKR 分区与搜索"
+    },
+    {
+      "key": "diyibanzhu",
+      "name": "第一版主",
+      "version": "0.0.1",
+      "minAppVersion": "0.9.2",
+      "type": "novel",
+      "category": "novel",
+      "file": "diyibanzhu.js",
+      "sha256": "9be8d8fd37c3d3c3293ce48be108ce82b9f29a1364ee92e36bbdf9cd90671ae8",
+      "description": "第一版主中文成人小说移动版，免登录阅读全本，支持书库、排行、搜索与分章正文"
+    },
+    {
+      "key": "syosetu18",
+      "name": "Nocturne 小说",
+      "version": "0.0.1",
+      "minAppVersion": "0.9.2",
+      "type": "novel",
+      "category": "novel",
+      "file": "syosetu18.js",
+      "sha256": "793f2cb56f93da0b28a3d313dcd9f49385bed400b77b1d2efee8db0f275df071",
+      "description": "成为小说家吧 R18（Nocturne / Midnight / Moonlight），官方 API 检索与分章正文阅读"
+    },
+    {
+      "key": "hstream",
+      "name": "HStream",
+      "version": "0.0.1",
+      "minAppVersion": "0.13.6",
+      "type": "video",
+      "category": "anime",
+      "file": "hstream.js",
+      "sha256": "f75036894f589a9cedf91770a594e7875ab9228c6ba5f85ca8466d2be802614c",
+      "description": "HStream 4K/FHD 高帧率补帧里番站，支持最新、热门、评分、搜索、原生直链播放与应用内网页播放"
+    },
+    {
+      "key": "buondua",
+      "name": "BuonDua",
+      "version": "0.0.1",
+      "minAppVersion": "0.9.2",
+      "type": "comic",
+      "category": "gallery",
+      "file": "buondua.js",
+      "sha256": "d94da7ff649a3ea287afdde5216fb7f92fc0f654e954d11bb5c63ae1cd6de911",
+      "description": "BuonDua 中日韩 Coser 与亚洲高清写真合集，支持最新、热门、搜索与整套多页原图加载"
+    },
+    {
+      "key": "kiutaku",
+      "name": "Kiutaku",
+      "version": "0.0.1",
+      "minAppVersion": "0.9.2",
+      "type": "comic",
+      "category": "gallery",
+      "file": "kiutaku.js",
+      "sha256": "c2db27c71d0783c03f5a6b85c865e47b838692062923c15162563b91076fc530",
+      "description": "Kiutaku Cosplay 高清写真图集，支持最新、热门、搜索与全套多页原图阅读"
+    },
+    {
+      "key": "hentaiera",
+      "name": "HentaiEra",
+      "version": "0.0.1",
+      "minAppVersion": "0.9.2",
+      "type": "comic",
+      "category": "doujin",
+      "file": "hentaiera.js",
+      "sha256": "636bad890226da224137c6768500912d1d1a01ab813bfa9b7163d3f57f7a11cb",
+      "description": "HentaiEra 同人志与本子图库，支持最新、热门、中文/分类浏览、搜索与高速原图直链"
+    },
+    {
+      "key": "hentaifox",
+      "name": "HentaiFox",
+      "version": "0.0.1",
+      "minAppVersion": "0.9.2",
+      "type": "comic",
+      "category": "doujin",
+      "file": "hentaifox.js",
+      "sha256": "9b4cb96d997993a5d12e01558b11d36bcc95d3342a9fcbe6f31903366a36b9d0",
+      "description": "HentaiFox 同人本与成人漫画图库，支持最新、热门、分类、搜索与原图直链阅读"
+    },
+    {
+      "key": "kbjim",
+      "name": "KBJ.im",
+      "version": "0.0.1",
+      "minAppVersion": "0.13.6",
+      "type": "video",
+      "category": "recording",
+      "file": "kbjim.js",
+      "sha256": "722a13faf638b4609dcb3a973d9989eaeeb4f84a9a3f998761655169701635f3",
+      "description": "KBJ.im 韩国 BJ 公开直播录播，支持最新浏览、搜索与应用内网页播放"
+    },
+    {
+      "key": "tokyomotion",
+      "name": "TokyoMotion",
+      "version": "0.0.1",
+      "minAppVersion": "0.13.6",
+      "type": "video",
+      "category": "adult",
+      "file": "tokyomotion.js",
+      "sha256": "25ca563b33c451fffc819b0b205abfb34224b26dbe7c567fa18458cfe668bc3e",
+      "description": "TokyoMotion 日本素人与 UGC 视频站，支持最新、热门、高清与双清晰度 MP4 原生播放"
     }
   ]
 }
