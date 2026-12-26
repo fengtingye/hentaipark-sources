@@ -123,6 +123,7 @@
   function cleanParagraphs(rawList) {
     return rawList.filter(function (line) {
       if (!line) return false;
+      if (/^\d{2,4}-\d{2}-\d{2}$/.test(line)) return false;
       if (/拉倒底部可以下载安卓APP|APP网址部分手机无法打开|chrome浏览器输入网址打开|第一版主|05banzhu|diyibanzhu|请记住本站域名/i.test(line)) {
         return false;
       }
@@ -287,7 +288,7 @@
       const firstHtml = await requestHtml(this, '/view/' + cid + '.html');
       const firstDoc = Park.html.parse(firstHtml);
       const title = textOf(firstDoc.querySelector('h1, .title, .chapter-title')) || ('第 ' + cid + ' 章');
-      const bodyEl = firstDoc.querySelector('.page-content, #chaptercontent, .chaptercontent, #content');
+      const bodyEl = firstDoc.querySelector('#nr1, .page-content, #chaptercontent, .chaptercontent, #content');
       let paragraphs = cleanParagraphs(bodyEl ? Park.html.paragraphs(bodyEl) : []);
 
       // 合并章节内分页（如 /view/808197_2.html）
@@ -306,7 +307,7 @@
         try {
           const subHtml = await requestHtml(this, sub.path);
           const subDoc = Park.html.parse(subHtml);
-          const subBody = subDoc.querySelector('.page-content, #chaptercontent, .chaptercontent, #content');
+          const subBody = subDoc.querySelector('#nr1, .page-content, #chaptercontent, .chaptercontent, #content');
           if (subBody) paragraphs = paragraphs.concat(cleanParagraphs(Park.html.paragraphs(subBody)));
         } catch (_) { break; }
       }

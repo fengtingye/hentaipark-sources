@@ -105,18 +105,37 @@
     const parsed = parseEntriesFromPage(rootHtml, cfg.root);
     let allFiles = parsed.files.slice();
 
-    // 对于分桶目录（如 /files/shinnku/zd/0001-0500），拉取一级子目录列表
+    // 对于分桶目录（如 /files/shinnku/zd/0001-0500 或两级目录 /files/galgame0/5/2020年8月），逐级展开
     if (parsed.folders.length) {
-      const targets = parsed.folders.slice(0, 8);
+      const sortedFolders = parsed.folders.slice().sort(function (a, b) {
+        return String(b.path || '').localeCompare(String(a.path || ''));
+      });
+      const targets = sortedFolders.slice(0, 6);
+      const subFolders = [];
       const subResults = await Park.utils.mapLimit(targets, 3, async function (folder) {
         try {
           const subHtml = await loadHtml(source, folder.path);
-          return parseEntriesFromPage(subHtml, folder.path).files;
+          return parseEntriesFromPage(subHtml, folder.path);
         } catch (_) {
-          return [];
+          return { files: [], folders: [] };
         }
       });
-      for (const list of subResults) allFiles = allFiles.concat(list);
+      for (const r of subResults) {
+        allFiles = allFiles.concat(r.files);
+        if (r.folders.length) subFolders.push.apply(subFolders, r.folders);
+      }
+      if (!allFiles.length && subFolders.length) {
+        const deepTargets = subFolders.slice(0, 6);
+        const deepResults = await Park.utils.mapLimit(deepTargets, 3, async function (folder) {
+          try {
+            const subHtml = await loadHtml(source, folder.path);
+            return parseEntriesFromPage(subHtml, folder.path).files;
+          } catch (_) {
+            return [];
+          }
+        });
+        for (const list of deepResults) allFiles = allFiles.concat(list);
+      }
     }
 
     dirCache.set(feedKey, { files: allFiles, time: now });
@@ -186,9 +205,10 @@
     homepage: BASE,
     domains: ['shinnku.com', 'shinnku.top'],
     linkPatterns: ['shinnku\\.com/(files/(?:shinnku|galgame0)/[^?#]+)'],
+    media: { mode: 'native', origin: BASE, domains: ['shinnku.top', 'shinnku.com'] },
     network: { mode: 'auto', vpnHint: true },
     browseLayout: 'list',
-    defaultFeed: 'win',
+    defaultFeed: 'zd',
     feeds: FEEDS.map(function (f) { return { key: f.key, label: f.label }; }),
     searchHint: '支持按中文或日文游戏名搜索（检索真红小站汉化与移植目录）',
     i18n: {
@@ -265,7 +285,7 @@
       const entry = await loadFileDownload(this, id);
       const channels = [];
       if (entry.urls.length) {
-        channels.push({ id: 'direct', kind: 'external', label: '直链下载（' + entry.filename + '）', size: entry.size });
+        channels.push({ id: 'direct', kind: 'direct', label: '直链下载（' + entry.filename + '）', size: entry.size });
       }
       channels.push({ id: 'page', kind: 'external', label: '前往真红小站文件页' });
       return [{
@@ -283,9 +303,8 @@
       const entry = await loadFileDownload(this, id);
       if (channelId === 'direct' && entry.urls.length) {
         return {
-          kind: 'external',
+          kind: 'direct',
           url: entry.urls[0],
-          urls: entry.urls,
           filename: entry.filename,
           extractionCode: '',
           archivePassword: '',

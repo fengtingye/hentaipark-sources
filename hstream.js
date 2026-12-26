@@ -79,12 +79,10 @@
     return items;
   }
 
-  function hasNextPage(doc, page) {
-    for (const a of doc.querySelectorAll('a[href*="page="]')) {
-      const href = String(a.getAttribute('href') || '');
-      if (href.indexOf('page=' + (page + 1)) >= 0) return true;
-    }
-    return false;
+  function hasNextPage(html, page) {
+    if (html.indexOf('wire:click="nextPage"') >= 0) return true;
+    if (html.indexOf('wire:click="gotoPage(' + (page + 1) + ')"') >= 0) return true;
+    return html.indexOf('page=' + (page + 1)) >= 0;
   }
 
   async function loadDetail(source, id) {
@@ -194,8 +192,9 @@
       const order = orderMap[key];
       if (!order) throw Park.error('CONFIG', '未知列表');
       const url = BASE + '/search?order=' + order + '&page=' + n;
-      const doc = Park.html.parse(await loadHtml(this, url));
-      return { items: parseList(doc), page: n, hasNext: hasNextPage(doc, n) };
+      const html = await loadHtml(this, url);
+      const doc = Park.html.parse(html);
+      return { items: parseList(doc), page: n, hasNext: hasNextPage(html, n) };
     },
 
     async search({ keyword, page = 1 } = {}) {
@@ -203,8 +202,9 @@
       if (!term) return { items: [], page: 1, hasNext: false };
       const n = pageOf(page);
       const url = BASE + '/search?search=' + encodeURIComponent(term) + '&order=recently-uploaded&page=' + n;
-      const doc = Park.html.parse(await loadHtml(this, url));
-      return { items: parseList(doc), page: n, hasNext: hasNextPage(doc, n) };
+      const html = await loadHtml(this, url);
+      const doc = Park.html.parse(html);
+      return { items: parseList(doc), page: n, hasNext: hasNextPage(html, n) };
     },
 
     async detail(id) {

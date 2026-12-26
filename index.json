@@ -230,7 +230,7 @@
       "type": "game",
       "category": "game",
       "file": "shinnku.js",
-      "sha256": "50c40ca3b95a0bada2482014b393da0bb351ba0f64f0023ac6d6fd73f8b765fa",
+      "sha256": "e428254585f97666e02a10ebfd3782679f216f5f75098db2b741fc02cf3d4836",
       "description": "真红小站（失落小站）Galgame 汉化与移植直链资源库，支持 Win/APK/ONS/KRKR 分区与搜索"
     },
     {
@@ -241,7 +241,7 @@
       "type": "novel",
       "category": "novel",
       "file": "diyibanzhu.js",
-      "sha256": "cf26db06e31f619dd4fa73e9870a429f4fb4d69e56e809322498e3f9516c4372",
+      "sha256": "9be8d8fd37c3d3c3293ce48be108ce82b9f29a1364ee92e36bbdf9cd90671ae8",
       "description": "第一版主中文成人小说移动版，免登录阅读全本，支持书库、排行、搜索与分章正文"
     },
     {
@@ -263,7 +263,7 @@
       "type": "video",
       "category": "anime",
       "file": "hstream.js",
-      "sha256": "83b6749032f58010acf88d69c5f415e0dfa9f2b61fc683eabb567e8bc72e57a1",
+      "sha256": "f75036894f589a9cedf91770a594e7875ab9228c6ba5f85ca8466d2be802614c",
       "description": "HStream 4K/FHD 高帧率补帧里番站，支持最新、热门、评分、搜索、原生直链播放与应用内网页播放"
     },
     {
@@ -307,19 +307,8 @@
       "type": "comic",
       "category": "doujin",
       "file": "hentaifox.js",
-      "sha256": "9c51da99cc1113fd0f5139d06d2349ee772b8426a9cb021f0ba281dd9f8ddce9",
+      "sha256": "9b4cb96d997993a5d12e01558b11d36bcc95d3342a9fcbe6f31903366a36b9d0",
       "description": "HentaiFox 同人本与成人漫画图库，支持最新、热门、分类、搜索与原图直链阅读"
-    },
-    {
-      "key": "koreanbj",
-      "name": "KoreanBJ",
-      "version": "0.0.1",
-      "minAppVersion": "0.13.6",
-      "type": "video",
-      "category": "recording",
-      "file": "koreanbj.js",
-      "sha256": "223ef860c4e03f9dbcee558ccc97fc32b483b4753e6e8227d6e33fdb11181588",
-      "description": "KoreanBJ.org 韩国主播录播（WordPress 接口），支持分类、搜索、原生直链播放与网页回退"
     },
     {
       "key": "kbjim",
@@ -329,8 +318,8 @@
       "type": "video",
       "category": "recording",
       "file": "kbjim.js",
-      "sha256": "638a95c95904467f7ed516b0bfb601a2b093cc38ea52bb95d008ed69fd49224f",
-      "description": "KBJ.im 韩国 BJ 主播录播，支持最新浏览、搜索、直链流解析与应用内网页播放"
+      "sha256": "722a13faf638b4609dcb3a973d9989eaeeb4f84a9a3f998761655169701635f3",
+      "description": "KBJ.im 韩国 BJ 公开直播录播，支持最新浏览、搜索与应用内网页播放"
     },
     {
       "key": "tokyomotion",

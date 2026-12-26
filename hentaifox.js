@@ -69,7 +69,7 @@
   function hasNextPage(doc, page) {
     for (const a of doc.querySelectorAll('.pagination a[href]')) {
       const href = String(a.getAttribute('href') || '');
-      if (href.indexOf('page=' + (page + 1)) >= 0 || href.indexOf('/pag/' + (page + 1)) >= 0) return true;
+      if (href.indexOf('page=' + (page + 1)) >= 0 || href.indexOf('/page/' + (page + 1)) >= 0 || href.indexOf('/pag/' + (page + 1)) >= 0) return true;
       if (/next|»/i.test(textOf(a)) && !a.closest('.disabled')) return true;
     }
     return false;
@@ -174,7 +174,7 @@
     async feed(key, { page = 1 } = {}) {
       const n = pageOf(page);
       let url;
-      if (key === 'latest') url = n === 1 ? BASE + '/' : BASE + '/pag/' + n + '/';
+      if (key === 'latest') url = n === 1 ? BASE + '/' : (n === 2 ? BASE + '/page/2/' : BASE + '/pag/' + n + '/');
       else if (key === 'doujinshi') url = n === 1 ? BASE + '/category/doujinshi/' : BASE + '/category/doujinshi/pag/' + n + '/';
       else if (key === 'manga') url = n === 1 ? BASE + '/category/manga/' : BASE + '/category/manga/pag/' + n + '/';
       else if (key === 'western') url = n === 1 ? BASE + '/category/western/' : BASE + '/category/western/pag/' + n + '/';

@@ -112,31 +112,24 @@
       tags.push({ name: name, keyword: name });
     }
 
-    const directStreams = [];
-    const embedUrls = [];
+    const servers = [];
     const seenUrls = new Set();
-    const callRe = /load(?:Embed|D)?Player\s*\(\s*[^,]+,\s*["'](https?:\/\/[^"']+)["'](?:\s*,\s*["']([^"']+)["'])?/gi;
+    for (const btn of doc.querySelectorAll('button[data-url], [data-server][data-url]')) {
+      const target = absolute(btn.getAttribute('data-url'));
+      if (!target || seenUrls.has(target)) continue;
+      seenUrls.add(target);
+      servers.push({
+        server: String(btn.getAttribute('data-server') || '').toLowerCase(),
+        url: target,
+      });
+    }
+    const callRe = /load(?:Embed|D)?Player\s*\(\s*[^,]+,\s*["'](https?:\/\/[^"']+)["']/gi;
     let m;
     while ((m = callRe.exec(html))) {
       const target = absolute(m[1]);
       if (!target || seenUrls.has(target)) continue;
       seenUrls.add(target);
-      const kind = String(m[2] || '').toLowerCase();
-      if (kind !== 'iframe' && /\.(?:m3u8|mp4)(?:[?#]|$)/i.test(target)) {
-        directStreams.push({
-          url: target,
-          format: /\.m3u8(?:[?#]|$)/i.test(target) ? 'hls' : 'mp4',
-          label: '线路 ' + (directStreams.length + 1),
-          preferred: directStreams.length === 0,
-        });
-      } else {
-        embedUrls.push(target);
-      }
-    }
-    const m3u8Match = /https?:\/\/[^"'\s<>]+\.m3u8(?:\?[^"'\s<>]*)?/i.exec(html);
-    if (m3u8Match && !directStreams.length) {
-      const u = absolute(m3u8Match[0]);
-      if (u) directStreams.push({ url: u, format: 'hls', label: '原画', preferred: true });
+      servers.push({ server: '', url: target });
     }
 
     const entry = {
@@ -146,8 +139,7 @@
       url: url,
       uploaded: uploaded,
       tags: tags,
-      directStreams: directStreams,
-      embedUrls: embedUrls,
+      servers: servers,
     };
     cache.set(key, { value: entry, time: now });
     while (cache.size > 20) cache.delete(cache.keys().next().value);
@@ -162,13 +154,12 @@
     type: 'video',
     category: 'recording',
     color: '#8B5CF6',
-    description: 'KBJ.im 韩国 BJ 主播录播，支持最新浏览、搜索、直链流解析与应用内网页播放',
+    description: 'KBJ.im 韩国 BJ 公开直播录播，支持最新浏览、搜索与应用内网页播放',
     homepage: BASE,
     domains: ['kbj.im'],
     linkPatterns: ['kbj\\.im/posts/([a-f0-9]{16,64})'],
     idPattern: '^([a-f0-9]{16,64})$',
     imageHeaders: { Referer: BASE + '/' },
-    media: { mode: 'native', scope: 'session', origin: BASE },
     network: { mode: 'auto', vpnHint: true },
     browseLayout: 'grid',
     defaultFeed: 'latest',
@@ -215,32 +206,49 @@
       };
     },
 
-    async videos(id) {
-      const entry = await loadDetail(this, id);
-      if (!entry.directStreams.length) {
-        throw Park.error('UNSUPPORTED', '该视频为第三方嵌入播放器，切换为应用内网页播放');
-      }
-      return entry.directStreams.map(function (s) {
-        return {
-          url: s.url,
-          format: s.format,
-          label: s.label,
-          preferred: s.preferred,
-          headers: { Referer: BASE + '/' },
-        };
-      });
-    },
-
     async webVideo(id) {
       const entry = await loadDetail(this, id);
-      const target = entry.embedUrls[0] || entry.url;
       const hosts = new Set(['kbj.im']);
-      for (const u of [target].concat(entry.embedUrls)) {
-        try { hosts.add(new URL(u).hostname); } catch (_) {}
+      for (const s of entry.servers) {
+        try { hosts.add(new URL(s.url).hostname); } catch (_) {}
+      }
+      // 优先选择独立无嵌套 iframe 的 Abyss 播放器页面
+      const abyss = entry.servers.find(function (s) {
+        return s.server === 'abyss' || /abyssplayer\.com/i.test(s.url);
+      });
+      if (abyss) {
+        const list = Array.from(hosts);
+        return {
+          url: abyss.url,
+          navigationDomains: list,
+          frameDomains: list,
+        };
+      }
+      // 否则回退到原站详情页，并预先探测 Byse 嵌入框架的真实域名加入白名单
+      const byse = entry.servers.find(function (s) {
+        return s.server === 'byse' || /\/e\/[a-z0-9]+/i.test(s.url);
+      });
+      if (byse) {
+        try {
+          const bu = new URL(byse.url);
+          const code = bu.pathname.split('/').pop();
+          if (code) {
+            const detRes = await this.http.get(bu.origin + '/api/videos/' + encodeURIComponent(code) + '/embed/details', {
+              headers: { Accept: 'application/json', Referer: byse.url },
+              timeout: 10000,
+            });
+            if (detRes && detRes.ok && detRes.body) {
+              const det = JSON.parse(detRes.body);
+              if (det && det.embed_frame_url) {
+                hosts.add(new URL(det.embed_frame_url).hostname);
+              }
+            }
+          }
+        } catch (_) {}
       }
       const list = Array.from(hosts);
       return {
-        url: target,
+        url: entry.url,
         navigationDomains: list,
         frameDomains: list,
       };
